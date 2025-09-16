@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Geo-Game Calculator: Petualangan Bentuk!</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Press+Start+2P&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Orbitron', sans-serif;
+            background: linear-gradient(135deg, #1a202c, #2d3748);
+            color: #e2e8f0;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        .retro-text {
+            font-family: 'Press Start 2P', cursive;
+        }
+        .shape-button {
+            transition: all 0.2s ease-in-out;
+            cursor: pointer;
+        }
+        .shape-button:hover {
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 8px 16px rgba(0,0,0,0.3);
+        }
+        .shape-button.active {
+            border: 3px solid #66ffff;
+            box-shadow: 0 0 15px #66ffff;
+        }
+        .input-group input {
+            background-color: #4a5568;
+            border: 1px solid #718096;
+            color: #e2e8f0;
+            padding: 0.5rem;
+            border-radius: 0.25rem;
+        }
+        .input-group input:focus {
+            border-color: #66ffff;
+            box-shadow: 0 0 0 2px rgba(102, 255, 255, 0.5);
+            outline: none;
+        }
+        #result-display {
+            background-color: #2d3748;
+            border-left: 5px solid #66ffff;
+            animation: fadeIn 0.5s ease-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .credit {
+            position: fixed;
+            bottom: 10px;
+            right: 10px;
+            font-size: 0.8rem;
+            color: #718096;
+            z-index: 100;
+        }
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center p-4">
+    <div class="bg-gray-800 p-8 rounded-lg shadow-2xl w-full max-w-4xl border border-gray-700 mt-10 mb-10">
+        <h1 class="text-3xl md:text-4xl retro-text text-center mb-6 text-cyan-400">GEO-GAME KALKULATOR</h1>
+        <p class="text-center text-gray-400 mb-8">Pilih bentuk, masukkan nilai, dan ungkap rahasianya!</p>
+
+        <div class="mb-8 p-4 bg-gray-700 rounded-md">
+            <h2 class="text-2xl font-bold mb-4 text-white">Pilih Petualanganmu:</h2>
+            <div id="shape-selection" class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <button class="shape-button flex flex-col items-center p-4 bg-gray-900 rounded-lg shadow-md hover:bg-gray-700" data-shape="persegi">
+                    <img src="https://via.placeholder.com/60/00FFFF/FFFFFF?text=SQ" alt="Persegi" class="mb-2">
+                    <span class="text-lg font-semibold">Persegi</span>
+                </button>
+                <button class="shape-button flex flex-col items-center p-4 bg-gray-900 rounded-lg shadow-md hover:bg-gray-700" data-shape="lingkaran">
+                    <img src="https://via.placeholder.com/60/FF00FF/FFFFFF?text=CR" alt="Lingkaran" class="mb-2">
+                    <span class="text-lg font-semibold">Lingkaran</span>
+                </button>
+                <button class="shape-button flex flex-col items-center p-4 bg-gray-900 rounded-lg shadow-md hover:bg-gray-700" data-shape="kubus">
+                    <img src="https://via.placeholder.com/60/FFFF00/000000?text=CB" alt="Kubus" class="mb-2">
+                    <span class="text-lg font-semibold">Kubus</span>
+                </button>
+                <button class="shape-button flex flex-col items-center p-4 bg-gray-900 rounded-lg shadow-md hover:bg-gray-700" data-shape="bola">
+                    <img src="https://via.placeholder.com/60/00FF00/FFFFFF?text=SP" alt="Bola" class="mb-2">
+                    <span class="text-lg font-semibold">Bola</span>
+                </button>
+            </div>
+        </div>
+
+        <div class="mb-8 p-4 bg-gray-700 rounded-md" id="calculator-section" style="display: none;">
+            <h2 class="text-2xl font-bold mb-4 text-white" id="current-shape-title">Bentuk</h2>
+            <div id="input-fields" class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                <!-- Input fields akan diisi oleh JavaScript -->
+            </div>
+            <div class="flex flex-col md:flex-row justify-center gap-4">
+                <button id="calculate-btn" class="bg-cyan-600 hover:bg-cyan-700 text-white font-bold py-3 px-6 rounded-lg transition duration-200 pulse">
+                    Mulai Misi! Hitung!
+                </button>
+                <button id="reset-btn" class="bg-gray-500 hover:bg-gray-600 text-white font-bold py-3 px-6 rounded-lg transition duration-200">
+                    Mulai Ulang
+                </button>
+            </div>
+        </div>
+
+        <div id="result-display" class="p-6 rounded-lg shadow-inner mt-8 text-center" style="display: none;">
+            <h3 class="text-xl font-bold mb-3 text-cyan-300">Hasil Penemuanmu:</h3>
+            <p id="result-text" class="text-2xl text-white leading-relaxed"></p>
+            <p id="fun-fact" class="text-gray-400 text-sm mt-2 italic"></p>
+        </div>
+    </div>
+
+    <div class="credit retro-text">
+        Created by ijajkey
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Elemen DOM
+            const shapeButtons = document.querySelectorAll('.shape-button');
+            const calculatorSection = document.getElementById('calculator-section');
+            const currentShapeTitle = document.getElementById('current-shape-title');
+            const inputFields = document.getElementById('input-fields');
+            const calculateBtn = document.getElementById('calculate-btn');
+            const resetBtn = document.getElementById('reset-btn');
+            const resultDisplay = document.getElementById('result-display');
+            const resultText = document.getElementById('result-text');
+            const funFact = document.getElementById('fun-fact');
+            
+            let selectedShape = '';
+            
+            // Fakta menarik untuk setiap bentuk
+            const funFacts = {
+                persegi: "Tahukah kamu? Persegi adalah bentuk yang paling sering digunakan dalam arsitektur modern!",
+                lingkaran: "Tahukah kamu? Lingkaran memiliki luas terbesar untuk keliling yang diberikan dibanding bentuk lainnya!",
+                kubus: "Tahukah kamu? Kubus memiliki 6 sisi, 12 rusuk, dan 8 titik sudut!",
+                bola: "Tahukah kamu? Bola adalah bentuk dengan luas permukaan terkecil untuk volume yang diberikan!"
+            };
+            
+            // Fungsi untuk setiap bentuk
+            const shapeFunctions = {
+                persegi: {
+                    title: "Persegi",
+                    inputs: [{id: "sisi", label: "Sisi", placeholder: "Masukkan panjang sisi"}],
+                    calculate: function() {
+                        const sisi = parseFloat(document.getElementById('sisi').value);
+                        if (isNaN(sisi) || sisi <= 0) {
+                            alert("Masukkan nilai sisi yang valid!");
+                            return null;
+                        }
+                        return {
+                            luas: sisi * sisi,
+                            keliling: 4 * sisi
+                        };
+                    },
+                    result: function(calc) {
+                        return `Luas: ${calc.luas.toFixed(2)} | Keliling: ${calc.keliling.toFixed(2)}`;
+                    }
+                },
+                lingkaran: {
+                    title: "Lingkaran",
+                    inputs: [{id: "jari-jari", label: "Jari-jari", placeholder: "Masukkan jari-jari"}],
+                    calculate: function() {
+                        const jariJari = parseFloat(document.getElementById('jari-jari').value);
+                        if (isNaN(jariJari) || jariJari <= 0) {
+                            alert("Masukkan nilai jari-jari yang valid!");
+                            return null;
+                        }
+                        return {
+                            luas: Math.PI * jariJari * jariJari,
+                            keliling: 2 * Math.PI * jariJari
+                        };
+                    },
+                    result: function(calc) {
+                        return `Luas: ${calc.luas.toFixed(2)} | Keliling: ${calc.keliling.toFixed(2)}`;
+                    }
+                },
+                kubus: {
+                    title: "Kubus",
+                    inputs: [{id: "sisi-kubus", label: "Sisi", placeholder: "Masukkan panjang sisi"}],
+                    calculate: function() {
+                        const sisi = parseFloat(document.getElementById('sisi-kubus').value);
+                        if (isNaN(sisi) || sisi <= 0) {
+                            alert("Masukkan nilai sisi yang valid!");
+                            return null;
+                        }
+                        return {
+                            volume: sisi * sisi * sisi,
+                            luasPermukaan: 6 * sisi * sisi
+                        };
+                    },
+                    result: function(calc) {
+                        return `Volume: ${calc.volume.toFixed(2)} | Luas Permukaan: ${calc.luasPermukaan.toFixed(2)}`;
+                    }
+                },
+                bola: {
+                    title: "Bola",
+                    inputs: [{id: "jari-bola", label: "Jari-jari", placeholder: "Masukkan jari-jari"}],
+                    calculate: function() {
+                        const jariJari = parseFloat(document.getElementById('jari-bola').value);
+                        if (isNaN(jariJari) || jariJari <= 0) {
+                            alert("Masukkan nilai jari-jari yang valid!");
+                            return null;
+                        }
+                        return {
+                            volume: (4/3) * Math.PI * Math.pow(jariJari, 3),
+                            luasPermukaan: 4 * Math.PI * Math.pow(jariJari, 2)
+                        };
+                    },
+                    result: function(calc) {
+                        return `Volume: ${calc.volume.toFixed(2)} | Luas Permukaan: ${calc.luasPermukaan.toFixed(2)}`;
+                    }
+                }
+            };
+            
+            // Event listeners untuk tombol bentuk
+            shapeButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    // Hapus kelas active dari semua tombol
+                    shapeButtons.forEach(btn => btn.classList.remove('active'));
+                    
+                    // Tambahkan kelas active ke tombol yang diklik
+                    this.classList.add('active');
+                    
+                    // Set bentuk yang dipilih
+                    selectedShape = this.getAttribute('data-shape');
+                    
+                    // Tampilkan section kalkulator
+                    calculatorSection.style.display = 'block';
+                    
+                    // Update judul
+                    currentShapeTitle.textContent = shapeFunctions[selectedShape].title;
+                    
+                    // Buat input fields
+                    inputFields.innerHTML = '';
+                    shapeFunctions[selectedShape].inputs.forEach(input => {
+                        const inputGroup = document.createElement('div');
+                        inputGroup.className = 'input-group';
+                        inputGroup.innerHTML = `
+                            <label for="${input.id}" class="block mb-2">${input.label}</label>
+                            <input type="number" id="${input.id}" placeholder="${input.placeholder}" min="0" step="any" class="w-full">
+                        `;
+                        inputFields.appendChild(inputGroup);
+                    });
+                    
+                    // Sembunyikan hasil
+                    resultDisplay.style.display = 'none';
+                });
+            });
+            
+            // Event listener untuk tombol hitung
+            calculateBtn.addEventListener('click', function() {
+                if (!selectedShape) {
+                    alert("Pilih bentuk terlebih dahulu!");
+                    return;
+                }
+                
+                const result = shapeFunctions[selectedShape].calculate();
+                if (result) {
+                    resultText.textContent = shapeFunctions[selectedShape].result(result);
+                    funFact.textContent = funFacts[selectedShape];
+                    resultDisplay.style.display = 'block';
+                    
+                    // Scroll ke hasil
+                    resultDisplay.scrollIntoView({ behavior: 'smooth' });
+                }
+            });
+            
+            // Event listener untuk tombol reset
+            resetBtn.addEventListener('click', function() {
+                // Reset pilihan bentuk
+                shapeButtons.forEach(btn => btn.classList.remove('active'));
+                selectedShape = '';
+                
+                // Sembunyikan section kalkulator dan hasil
+                calculatorSection.style.display = 'none';
+                resultDisplay.style.display = 'none';
+                
+                // Reset input fields
+                inputFields.innerHTML = '';
+            });
+        });
+    </script>
+</body>
+</html>
